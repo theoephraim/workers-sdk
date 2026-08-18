@@ -189,20 +189,22 @@ export async function runAutoConfig(
 		`Running autoconfig with:\n${JSON.stringify(autoConfigDetails, null, 2)}...`
 	);
 
-	const cliPackagesToInstall = getCliPackagesToInstall(
-		autoConfigDetails.packageJson !== undefined && enableCliInstallation,
-		target,
-		dryRunConfigurationResults.buildTool
-	);
-
-	if (cliPackagesToInstall.includes("cf")) {
-		await installPackages(packageManager.type, ["cf@latest"], {
-			dev: true,
-			isWorkspaceRoot,
-		});
+	if (autoConfigDetails.packageJson && enableCliInstallation) {
+		if (target === "cf") {
+			await installPackages(packageManager.type, ["cf@latest"], {
+				dev: true,
+				isWorkspaceRoot,
+			});
+		} else {
+			await installWrangler(packageManager.type, isWorkspaceRoot);
+		}
 	}
 
-	if (cliPackagesToInstall.includes("wrangler")) {
+	if (
+		autoConfigDetails.packageJson &&
+		target === "cf" &&
+		dryRunConfigurationResults.buildTool === "wrangler"
+	) {
 		await installWrangler(packageManager.type, isWorkspaceRoot);
 	}
 
@@ -478,30 +480,6 @@ function indentFileContent(content: string): string {
 }
 
 /**
- * Returns the CLI packages needed by the selected CLI and build tool.
- *
- * @param enabled Whether CLI installation is enabled for the project
- * @param target The CLI running autoconfig
- * @param buildTool The tool selected by the framework migration
- * @returns The CLI packages to install
- */
-function getCliPackagesToInstall(
-	enabled: boolean,
-	target: AutoConfigTarget,
-	buildTool: ConfigurationResults["buildTool"]
-): Array<"cf" | "wrangler"> {
-	if (!enabled) {
-		return [];
-	}
-
-	if (target === "wrangler") {
-		return ["wrangler"];
-	}
-
-	return buildTool === "wrangler" ? ["cf", "wrangler"] : ["cf"];
-}
-
-/**
  * Builds a summary of all operations that autoconfig will (or did) perform,
  * including package installation, package.json script updates, configuration
  * creation, and framework-specific configuration.
@@ -554,16 +532,23 @@ export async function buildOperationsSummary(
 		versionCommand: projectCommands.version,
 	};
 
-	const cliPackagesToInstall = getCliPackagesToInstall(
-		autoConfigDetails.packageJson !== undefined && enableCliInstallation,
-		target,
-		configurationResults.buildTool
-	);
-	if (cliPackagesToInstall.length > 0) {
-		logger.log("📦 Install packages:");
-		for (const dependency of cliPackagesToInstall) {
-			logger.log(` - ${dependency} (devDependency)`);
-		}
+	if (autoConfigDetails.packageJson && enableCliInstallation) {
+		logger.log("📦 Install CLI:");
+		logger.log(` - ${target} (devDependency)`);
+		logger.log("");
+	}
+
+	if (
+		autoConfigDetails.packageJson &&
+		(configurationResults.buildTool === "vite" ||
+			(target === "cf" && configurationResults.buildTool === "wrangler"))
+	) {
+		logger.log("📦 Install build tool:");
+		logger.log(
+			configurationResults.buildTool === "vite"
+				? " - @cloudflare/vite-plugin (devDependency)"
+				: " - wrangler (devDependency)"
+		);
 		logger.log("");
 	}
 

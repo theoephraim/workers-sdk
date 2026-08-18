@@ -39,6 +39,9 @@ describe("runAutoConfig()", () => {
 	it("creates new configuration and cf scripts by default", async ({
 		expect,
 	}) => {
+		const installWrangler = vi
+			.spyOn(cliPackages, "installWrangler")
+			.mockResolvedValue();
 		const packageJson = {
 			name: "my-static-app",
 			scripts: { build: "generate && vite build" },
@@ -81,6 +84,7 @@ describe("runAutoConfig()", () => {
 			'import { defineWranglerConfig } from "wrangler/experimental-config";\n\nexport default defineWranglerConfig({\n  "assetsDirectory": "public"'
 		);
 		expect(existsSync("wrangler.jsonc")).toBe(false);
+		expect(installWrangler).toHaveBeenCalledWith("npm", false);
 		expect(JSON.parse(readFileSync("package.json", "utf8"))).toMatchObject({
 			scripts: {
 				build: "generate && vite build",

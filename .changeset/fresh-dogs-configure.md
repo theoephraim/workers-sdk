@@ -8,4 +8,4 @@ Autoconfig now detects and configures projects for `cf` by default. It installs 
 
 Wrangler retains its existing detection, configuration files, and scripts by passing `target: "wrangler"`.
 
-The framework configuration API now returns Worker configuration, build configuration, and the selected build tool separately. `enableWranglerInstallation` has also been renamed to `enableCliInstallation` because the CLI being installed depends on the configuration target and build tool.
+The framework configuration API now returns Worker configuration, build configuration, and the selected build tool separately. `enableWranglerInstallation` has also been renamed to `enableCliInstallation` because it controls installation of the selected target CLI (`cf` or Wrangler), independently from build-tool setup.

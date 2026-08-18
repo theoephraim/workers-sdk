@@ -109,7 +109,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 
 			expect(std.out).toContain(
 				dedent`
-				📦 Install packages:
+				📦 Install CLI:
 				 - wrangler (devDependency)
 				`
 			);
@@ -169,7 +169,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 
 			expect(std.out).toContain(
 				dedent`
-				📦 Install packages:
+				📦 Install CLI:
 				 - wrangler (devDependency)
 				`
 			);
@@ -231,6 +231,18 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 				deploy: "npm run build && cf deploy --no-build",
 				preview: "cf dev",
 			});
+			expect(std.out).toContain(
+				dedent`
+				📦 Install CLI:
+				 - cf (devDependency)
+				`
+			);
+			expect(std.out).toContain(
+				dedent`
+				📦 Install build tool:
+				 - wrangler (devDependency)
+				`
+			);
 			expect(std.out).toContain('  import { defineWorker } from "cf/config";');
 			expect(std.out).toContain("  export default defineWorker({");
 			expect(std.out).toContain(
