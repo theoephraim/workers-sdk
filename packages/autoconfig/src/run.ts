@@ -532,23 +532,26 @@ export async function buildOperationsSummary(
 		versionCommand: projectCommands.version,
 	};
 
-	if (autoConfigDetails.packageJson && enableCliInstallation) {
-		logger.log("📦 Install CLI:");
-		logger.log(` - ${target} (devDependency)`);
-		logger.log("");
+	const packagesToInstall = new Set<string>();
+	if (autoConfigDetails.packageJson) {
+		if (enableCliInstallation) {
+			packagesToInstall.add(target);
+		}
+		if (configurationResults.buildTool === "vite") {
+			packagesToInstall.add("@cloudflare/vite-plugin");
+		} else if (
+			target === "cf" &&
+			configurationResults.buildTool === "wrangler"
+		) {
+			packagesToInstall.add("wrangler");
+		}
 	}
 
-	if (
-		autoConfigDetails.packageJson &&
-		(configurationResults.buildTool === "vite" ||
-			(target === "cf" && configurationResults.buildTool === "wrangler"))
-	) {
-		logger.log("📦 Install build tool:");
-		logger.log(
-			configurationResults.buildTool === "vite"
-				? " - @cloudflare/vite-plugin (devDependency)"
-				: " - wrangler (devDependency)"
-		);
+	if (packagesToInstall.size > 0) {
+		logger.log("📦 Install packages:");
+		for (const packageName of packagesToInstall) {
+			logger.log(` - ${packageName} (devDependency)`);
+		}
 		logger.log("");
 	}
 

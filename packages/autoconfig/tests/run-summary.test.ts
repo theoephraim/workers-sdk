@@ -109,7 +109,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 
 			expect(std.out).toContain(
 				dedent`
-				📦 Install CLI:
+				📦 Install packages:
 				 - wrangler (devDependency)
 				`
 			);
@@ -169,7 +169,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 
 			expect(std.out).toContain(
 				dedent`
-				📦 Install CLI:
+				📦 Install packages:
 				 - wrangler (devDependency)
 				`
 			);
@@ -233,13 +233,8 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 			});
 			expect(std.out).toContain(
 				dedent`
-				📦 Install CLI:
+				📦 Install packages:
 				 - cf (devDependency)
-				`
-			);
-			expect(std.out).toContain(
-				dedent`
-				📦 Install build tool:
 				 - wrangler (devDependency)
 				`
 			);
