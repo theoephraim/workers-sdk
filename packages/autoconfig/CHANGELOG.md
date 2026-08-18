@@ -1,5 +1,13 @@
 # @cloudflare/autoconfig
 
+## 0.2.9
+
+### Patch Changes
+
+- Updated dependencies [[`59872c4`](https://github.com/cloudflare/workers-sdk/commit/59872c41d4417d9b8c2efddb4b35662453efcaae)]:
+  - @cloudflare/workers-utils@0.34.0
+  - @cloudflare/cli-shared-helpers@0.1.25
+
 ## 0.2.8
 
 ### Patch Changes
