@@ -72,6 +72,7 @@ export class Nuxt extends Framework {
 		}
 
 		return {
+			buildTool: "wrangler",
 			workerConfig: {
 				entrypoint: "./.output/server/index.mjs",
 				env: {

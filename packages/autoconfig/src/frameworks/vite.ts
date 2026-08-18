@@ -49,6 +49,7 @@ export class Vite extends Framework {
 		}
 
 		return {
+			buildTool: "vite",
 			workerConfig: {
 				assets: {
 					notFoundHandling: "single-page-application",

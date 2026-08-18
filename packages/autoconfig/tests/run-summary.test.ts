@@ -40,7 +40,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					deploy: "npx wrangler deploy",
 					version: "npx wrangler versions upload",
 				},
-				[],
+				false,
 				"wrangler",
 				context
 			);
@@ -62,7 +62,6 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 			expect(summary).toMatchInlineSnapshot(`
 				{
 				  "buildCommand": "npm run build",
-				  "dependenciesToInstall": [],
 				  "deployCommand": "npx wrangler deploy",
 				  "frameworkId": "static",
 				  "outputDir": "public",
@@ -103,7 +102,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					deploy: "npx wrangler deploy",
 					version: "npx wrangler versions upload",
 				},
-				["wrangler"],
+				true,
 				"wrangler",
 				context
 			);
@@ -118,9 +117,6 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 			expect(summary).toMatchInlineSnapshot(`
 				{
 				  "buildCommand": "npm run build",
-				  "dependenciesToInstall": [
-				    "wrangler",
-				  ],
 				  "deployCommand": "npx wrangler deploy",
 				  "frameworkId": "static",
 				  "outputDir": "dist",
@@ -166,7 +162,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					deploy: "npx wrangler deploy",
 					version: "npx wrangler versions upload",
 				},
-				["wrangler"],
+				true,
 				"wrangler",
 				context
 			);
@@ -181,9 +177,6 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 			expect(summary).toMatchInlineSnapshot(`
 				{
 				  "buildCommand": "npm run build",
-				  "dependenciesToInstall": [
-				    "wrangler",
-				  ],
 				  "deployCommand": "npx wrangler deploy",
 				  "frameworkId": "static",
 				  "outputDir": "out",
@@ -220,12 +213,16 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					packageManager: NpmPackageManager,
 				},
 				testWorkerConfig,
-				{ workerConfig: testWorkerConfig, buildConfig },
+				{
+					buildTool: "wrangler",
+					workerConfig: testWorkerConfig,
+					buildConfig,
+				},
 				{
 					build: "npm run build",
 					deploy: "cf deploy",
 				},
-				["cf", "wrangler"],
+				true,
 				"cf",
 				context
 			);
@@ -260,7 +257,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					build: "npm run build",
 					deploy: "npx wrangler deploy",
 				},
-				[],
+				false,
 				"wrangler",
 				context
 			);
@@ -294,7 +291,7 @@ describe("autoconfig run - buildOperationsSummary()", () => {
 					build: "npm run build",
 					deploy: "npx wrangler deploy",
 				},
-				[],
+				false,
 				"wrangler",
 				context
 			);

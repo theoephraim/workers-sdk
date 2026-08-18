@@ -21,6 +21,7 @@ export class Analog extends Framework {
 		}
 
 		return {
+			buildTool: "wrangler",
 			workerConfig: {
 				entrypoint: "./dist/analog/server/index.mjs",
 				env: {

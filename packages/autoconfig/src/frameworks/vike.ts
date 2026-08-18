@@ -60,6 +60,7 @@ export class Vike extends Framework {
 		}
 
 		return {
+			buildTool: "vite",
 			workerConfig: {
 				entrypoint: "virtual:photon:cloudflare:server-entry",
 			},

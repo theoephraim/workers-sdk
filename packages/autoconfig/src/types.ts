@@ -75,7 +75,6 @@ export type AutoConfigOptions = {
 
 export type AutoConfigSummary = {
 	scripts: Record<string, string>;
-	dependenciesToInstall: string[];
 	workerConfig?: WorkerConfigInput;
 	buildConfig?: BuildConfig;
 	wranglerConfig?: RawConfig;

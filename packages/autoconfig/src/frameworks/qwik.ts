@@ -40,6 +40,7 @@ export class Qwik extends Framework {
 			addBindingsProxy(projectPath);
 		}
 		return {
+			buildTool: "wrangler",
 			workerConfig: {
 				entrypoint: "./dist/_worker.js",
 				compatibilityFlags: ["global_fetch_strictly_public"],

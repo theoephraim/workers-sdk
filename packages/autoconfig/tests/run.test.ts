@@ -16,8 +16,18 @@ import type { ConfigurationResults } from "../src/frameworks/framework-class";
 class ExternalWorkerConfigFramework extends Framework {
 	configure(): ConfigurationResults {
 		return {
+			buildTool: "wrangler",
 			workerConfig: null,
 			buildConfig: { assetsDirectory: "dist" },
+		};
+	}
+}
+
+class ViteBuildToolFramework extends Framework {
+	configure(): ConfigurationResults {
+		return {
+			buildTool: "vite",
+			workerConfig: {},
 		};
 	}
 }
@@ -151,6 +161,48 @@ describe("runAutoConfig()", () => {
 			isWorkspaceRoot: false,
 		});
 		expect(installWrangler).toHaveBeenCalledWith("npm", false);
+	});
+
+	it("does not install Wrangler when cf delegates to Vite", async ({
+		expect,
+	}) => {
+		const installPackages = vi
+			.spyOn(cliPackages, "installPackages")
+			.mockResolvedValue();
+		const installWrangler = vi
+			.spyOn(cliPackages, "installWrangler")
+			.mockResolvedValue();
+		const packageJson = { name: "my-vite-app" };
+		await seed({
+			"package.json": JSON.stringify(packageJson),
+			"dist/index.html": "<h1>Hello World</h1>",
+		});
+
+		await runAutoConfig(
+			{
+				configured: false,
+				projectPath: process.cwd(),
+				workerName: "my-vite-app",
+				framework: new ViteBuildToolFramework({
+					id: "static",
+					name: "Static",
+				}),
+				outputDir: "dist",
+				packageJson,
+				packageManager: NpmPackageManager,
+			},
+			{
+				context: createMockContext(),
+				skipConfirmations: true,
+				runBuild: false,
+			}
+		);
+
+		expect(installPackages).toHaveBeenCalledWith("npm", ["cf@latest"], {
+			dev: true,
+			isWorkspaceRoot: false,
+		});
+		expect(installWrangler).not.toHaveBeenCalled();
 	});
 
 	it("writes build configuration when an external tool owns the Worker configuration", async ({

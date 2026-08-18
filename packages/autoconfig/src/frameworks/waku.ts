@@ -45,6 +45,7 @@ export class Waku extends Framework {
 		}
 
 		return {
+			buildTool: "wrangler",
 			workerConfig: {
 				entrypoint: "./src/waku.server",
 				assets: {

@@ -514,6 +514,7 @@ export class ReactRouter extends Framework {
 		}
 
 		return {
+			buildTool: "vite",
 			workerConfig: {
 				entrypoint: "./workers/app.ts",
 			},

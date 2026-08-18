@@ -113,13 +113,6 @@ export async function runAutoConfig(
 	};
 
 	const { packageManager } = autoConfigDetails;
-	const dependenciesToInstall: string[] =
-		autoConfigDetails.packageJson && enableCliInstallation
-			? target === "cf"
-				? ["cf", "wrangler"]
-				: ["wrangler"]
-			: [];
-
 	const isWorkspaceRoot = autoConfigDetails.isWorkspaceRoot ?? false;
 
 	const frameworkPackageInfo = getFrameworkPackageInfo(
@@ -166,7 +159,7 @@ export async function runAutoConfig(
 				dryRunConfigurationResults.versionCommandOverride ??
 				`${npx} ${target} versions upload`,
 		},
-		dependenciesToInstall,
+		enableCliInstallation,
 		target,
 		context,
 		dryRunConfigurationResults.packageJsonScriptsOverrides
@@ -196,14 +189,20 @@ export async function runAutoConfig(
 		`Running autoconfig with:\n${JSON.stringify(autoConfigDetails, null, 2)}...`
 	);
 
-	if (dependenciesToInstall.includes("cf")) {
+	const cliPackagesToInstall = getCliPackagesToInstall(
+		autoConfigDetails.packageJson !== undefined && enableCliInstallation,
+		target,
+		dryRunConfigurationResults.buildTool
+	);
+
+	if (cliPackagesToInstall.includes("cf")) {
 		await installPackages(packageManager.type, ["cf@latest"], {
 			dev: true,
 			isWorkspaceRoot,
 		});
 	}
 
-	if (dependenciesToInstall.includes("wrangler")) {
+	if (cliPackagesToInstall.includes("wrangler")) {
 		await installWrangler(packageManager.type, isWorkspaceRoot);
 	}
 
@@ -263,7 +262,10 @@ export async function runAutoConfig(
 		if (workerConfig !== null) {
 			await saveCloudflareConfig(autoConfigDetails.projectPath, workerConfig);
 		}
-		if (configurationResults.buildConfig) {
+		if (
+			configurationResults.buildTool === "wrangler" &&
+			configurationResults.buildConfig
+		) {
 			await saveWranglerConfigTs(
 				autoConfigDetails.projectPath,
 				configurationResults.buildConfig
@@ -476,6 +478,30 @@ function indentFileContent(content: string): string {
 }
 
 /**
+ * Returns the CLI packages needed by the selected CLI and build tool.
+ *
+ * @param enabled Whether CLI installation is enabled for the project
+ * @param target The CLI running autoconfig
+ * @param buildTool The tool selected by the framework migration
+ * @returns The CLI packages to install
+ */
+function getCliPackagesToInstall(
+	enabled: boolean,
+	target: AutoConfigTarget,
+	buildTool: ConfigurationResults["buildTool"]
+): Array<"cf" | "wrangler"> {
+	if (!enabled) {
+		return [];
+	}
+
+	if (target === "wrangler") {
+		return ["wrangler"];
+	}
+
+	return buildTool === "wrangler" ? ["cf", "wrangler"] : ["cf"];
+}
+
+/**
  * Builds a summary of all operations that autoconfig will (or did) perform,
  * including package installation, package.json script updates, configuration
  * creation, and framework-specific configuration.
@@ -484,7 +510,7 @@ function indentFileContent(content: string): string {
  * @param workerConfig - The resolved Worker configuration.
  * @param configurationResults - The framework configuration results.
  * @param projectCommands - The build, deploy, and version commands for the project.
- * @param dependenciesToInstall - The project dependencies to install.
+ * @param enableCliInstallation - Whether to install the selected CLI packages.
  * @param target - The configuration target.
  * @param context - The autoconfig context providing logger and other dependencies.
  * @param packageJsonScriptsOverrides - Optional overrides for package.json script entries.
@@ -501,7 +527,7 @@ export async function buildOperationsSummary(
 		deploy: string;
 		version?: string;
 	},
-	dependenciesToInstall: string[],
+	enableCliInstallation: boolean,
 	target: AutoConfigTarget,
 	context: AutoConfigContext,
 	packageJsonScriptsOverrides?: PackageJsonScriptsOverrides
@@ -514,7 +540,6 @@ export async function buildOperationsSummary(
 			: null;
 
 	const summary: AutoConfigSummary = {
-		dependenciesToInstall,
 		scripts: {},
 		...(target === "wrangler"
 			? { wranglerConfig: wranglerConfig ?? undefined }
@@ -529,9 +554,14 @@ export async function buildOperationsSummary(
 		versionCommand: projectCommands.version,
 	};
 
-	if (dependenciesToInstall.length > 0) {
+	const cliPackagesToInstall = getCliPackagesToInstall(
+		autoConfigDetails.packageJson !== undefined && enableCliInstallation,
+		target,
+		configurationResults.buildTool
+	);
+	if (cliPackagesToInstall.length > 0) {
 		logger.log("📦 Install packages:");
-		for (const dependency of dependenciesToInstall) {
+		for (const dependency of cliPackagesToInstall) {
 			logger.log(` - ${dependency} (devDependency)`);
 		}
 		logger.log("");
@@ -584,7 +614,11 @@ export async function buildOperationsSummary(
 		logger.log("");
 	}
 
-	if (target === "cf" && configurationResults.buildConfig) {
+	if (
+		target === "cf" &&
+		configurationResults.buildTool === "wrangler" &&
+		configurationResults.buildConfig
+	) {
 		logger.log("📄 Create wrangler.config.ts:");
 		logger.log(
 			indentFileContent(

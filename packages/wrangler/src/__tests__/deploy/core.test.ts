@@ -1940,7 +1940,6 @@ describe("deploy", () => {
 				scripts: {
 					build: "npm run build-my-static-site",
 				},
-				dependenciesToInstall: ["wrangler"],
 				wranglerConfig,
 				outputDir: "public",
 			};
@@ -1965,9 +1964,6 @@ describe("deploy", () => {
 		);
 		expect(autoconfigOutputEntry?.summary).toMatchInlineSnapshot(`
 			{
-			  "dependenciesToInstall": [
-			    "wrangler",
-			  ],
 			  "outputDir": "public",
 			  "scripts": {
 			    "build": "npm run build-my-static-site",

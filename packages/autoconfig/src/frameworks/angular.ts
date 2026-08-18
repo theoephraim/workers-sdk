@@ -34,6 +34,7 @@ export class Angular extends Framework {
 				await installAdditionalDependencies(packageManager, isWorkspaceRoot);
 			}
 			return {
+				buildTool: "wrangler",
 				workerConfig: {
 					entrypoint: "./dist/server/server.mjs",
 					env: {
@@ -46,6 +47,7 @@ export class Angular extends Framework {
 			this.configurationDescription =
 				"Configuring Angular SPA project (assets only)";
 			return {
+				buildTool: "wrangler",
 				workerConfig: {},
 				buildConfig: { assetsDirectory: outputDir },
 			};

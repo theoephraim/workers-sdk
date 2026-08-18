@@ -47,7 +47,6 @@ const mockDetails = {
 /** Minimal mock satisfying {@link AutoConfigSummary}. */
 const mockSummary = {
 	scripts: {},
-	dependenciesToInstall: [],
 	outputDir: "dist",
 } as unknown as AutoConfigSummary;
 

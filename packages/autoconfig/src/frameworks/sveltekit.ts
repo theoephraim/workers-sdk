@@ -44,6 +44,7 @@ export class SvelteKit extends Framework {
 			});
 		}
 		return {
+			buildTool: "wrangler",
 			workerConfig: {
 				entrypoint: ".svelte-kit/cloudflare/_worker.js",
 				env: {

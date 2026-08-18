@@ -63,6 +63,7 @@ export class Astro extends Framework {
 		if (semiver(astroVersion, "6.0.0") < 0) {
 			// Before version 6 Astro required a wrangler config file
 			return {
+				buildTool: "wrangler",
 				workerConfig: {
 					entrypoint: `${outputDir}/_worker.js/index.js`,
 					compatibilityFlags: ["global_fetch_strictly_public"],
